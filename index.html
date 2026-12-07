@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfólio de Imóveis</title>
+  <title>Acervo Vacante</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
@@ -13,22 +13,20 @@
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased">
 
-  <!-- Cabeçalho Fixo Estilo Airbnb -->
+  <!-- Cabeçalho Fixo -->
   <header class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <!-- Logo / Título -->
         <div class="flex items-center gap-2">
           <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center font-bold text-lg">
             <i class="fa-solid fa-building"></i>
           </div>
           <div>
-            <h1 class="text-xl font-bold tracking-tight text-gray-900">Catálogo de Imóveis</h1>
-            <p class="text-xs text-gray-500" id="contador-resultados">Carregando portfólio...</p>
+            <h1 class="text-xl font-bold tracking-tight text-gray-900">Acervo Vacante</h1>
+            <p class="text-xs text-gray-500" id="contador-resultados">Carregando acervo...</p>
           </div>
         </div>
 
-        <!-- Barra de Busca e Filtros -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative flex-1 min-w-[200px]">
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-sm"></i>
@@ -44,10 +42,6 @@
             <option value="">Todos Tipos</option>
           </select>
 
-          <select id="filtro-status" class="px-3 py-2 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
-            <option value="">Todos Status</option>
-          </select>
-
           <select id="ordenacao" class="px-3 py-2 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
             <option value="item-asc">Ordenar: Item</option>
             <option value="valor-asc">Menor Valor</option>
@@ -61,7 +55,6 @@
 
   <!-- Grade de Imóveis -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Loading Skeleton -->
     <div id="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       <div class="animate-pulse bg-white rounded-2xl h-80 border border-gray-200"></div>
       <div class="animate-pulse bg-white rounded-2xl h-80 border border-gray-200"></div>
@@ -69,10 +62,8 @@
       <div class="animate-pulse bg-white rounded-2xl h-80 border border-gray-200"></div>
     </div>
 
-    <!-- Container dos Cards -->
-    <div id="grid-imoveis" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    <div id="grid-imoveis" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
 
-    <!-- Estado Vazio -->
     <div id="sem-resultados" class="hidden text-center py-16">
       <i class="fa-regular fa-folder-open text-4xl text-gray-300 mb-3"></i>
       <h3 class="text-lg font-medium text-gray-900">Nenhum imóvel encontrado</h3>
@@ -83,7 +74,6 @@
   <!-- Modal de Detalhes do Imóvel -->
   <div id="modal-detalhes" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-      <!-- Topo Modal -->
       <div class="sticky top-0 bg-white px-6 py-4 border-b border-gray-200 flex items-center justify-between z-10">
         <div>
           <span id="modal-badge-item" class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md"></span>
@@ -94,7 +84,6 @@
         </button>
       </div>
 
-      <!-- Conteúdo Modal -->
       <div class="p-6 space-y-6">
         <!-- Galeria Principal -->
         <div class="relative bg-gray-100 rounded-xl overflow-hidden aspect-video flex items-center justify-center">
@@ -112,7 +101,7 @@
         <div id="modal-miniaturas" class="flex gap-2 overflow-x-auto pb-2 hide-scrollbar"></div>
 
         <!-- Ficha Técnica -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
           <div>
             <p class="text-xs text-gray-500">Valor</p>
             <p id="modal-valor" class="text-base font-bold text-gray-900"></p>
@@ -125,10 +114,6 @@
             <p class="text-xs text-gray-500">Tipo / Região</p>
             <p id="modal-tipo-regiao" class="text-base font-semibold text-gray-900"></p>
           </div>
-          <div>
-            <p class="text-xs text-gray-500">Status</p>
-            <p id="modal-status" class="text-base font-semibold text-gray-900"></p>
-          </div>
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-gray-100">
@@ -140,33 +125,78 @@
             <i class="fa-solid fa-location-dot"></i> Ver no Google Maps
           </a>
         </div>
+
+        <!-- Navegação de Seções Internas do Imóvel -->
+        <div class="border-t border-gray-200 pt-4">
+          <div class="flex gap-2 border-b border-gray-200 pb-3 mb-4">
+            <button type="button" id="tab-btn-descricao" onclick="trocarAbaModal('descricao')"
+              class="px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 text-white transition">
+              <i class="fa-solid fa-list-check mr-1.5"></i>Descrição (Áreas)
+            </button>
+            <button type="button" id="tab-btn-manutencoes" onclick="trocarAbaModal('manutencoes')"
+              class="px-4 py-2 text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition">
+              <i class="fa-solid fa-wrench mr-1.5"></i>Manutenções <span id="modal-badge-manut" class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-white/80">0</span>
+            </button>
+          </div>
+
+          <!-- Aba Descrição -->
+          <div id="aba-modal-descricao" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                <h4 class="text-sm font-bold text-gray-900 mb-2">Áreas Comuns</h4>
+                <div id="lista-areas-comuns" class="flex flex-wrap gap-1.5 text-xs"></div>
+              </div>
+              <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                <h4 class="text-sm font-bold text-gray-900 mb-2">Áreas Privadas</h4>
+                <div id="lista-areas-privadas" class="flex flex-wrap gap-1.5 text-xs"></div>
+              </div>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+              <h4 class="text-sm font-bold text-gray-900 mb-2">Condições / Vistoria</h4>
+              <div id="lista-condicoes" class="flex flex-wrap gap-1.5 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Aba Manutenções -->
+          <div id="aba-modal-manutencoes" class="hidden">
+            <div id="lista-manutencoes" class="space-y-2.5"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // COLE ABAIXO A URL GERADA NA IMPLANTAÇÃO DO APPS SCRIPT
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwAmsCgC_lbPFJKDUVPxXlj4PxxgVuXVByfFdBn52v3njavfiCndY8pahDXr3178n_F/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwAmsCgC_lbPFJKDUVPxXlj4PxxgVuXVByffFdBn52v3njavfiCndY8pahDXr3178n_F/exec';
 
     let todosImoveis = [];
     let imovelAtualModal = null;
+    let galeriaModal = [];
     let fotoAtualIndex = 0;
 
     const formatarMoeda = (val) => val ? val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'Sob consulta';
     const placeholderImg = 'https://placehold.co/800x600/e2e8f0/64748b?text=Sem+Foto+Cadastrada';
 
-    function corStatus(status) {
-      const s = status.toLowerCase();
-      if (s.includes('vago')) return 'bg-emerald-100 text-emerald-800';
-      if (s.includes('alugado')) return 'bg-blue-100 text-blue-800';
-      if (s.includes('invadido')) return 'bg-amber-100 text-amber-800';
-      return 'bg-gray-100 text-gray-800';
+    function obterCapaImovel(imovel) {
+      if (imovel.streetViewUrl) return imovel.streetViewUrl;
+      if (imovel.fotos && imovel.fotos.length > 0) return imovel.fotos[0];
+      return placeholderImg;
+    }
+
+    function badgeManutencao(status) {
+      const s = String(status || '').toLowerCase();
+      if (s.includes('conclu')) return 'bg-emerald-100 text-emerald-800';
+      if (s.includes('manuten') || s.includes('andamento')) return 'bg-blue-100 text-blue-800';
+      return 'bg-amber-100 text-amber-800';
     }
 
     async function carregarDados() {
       try {
         const res = await fetch(API_URL);
         const data = await res.json();
+        if (data.status === 'erro') {
+          throw new Error(data.mensagem || 'Erro retornado pela API');
+        }
         todosImoveis = data.imoveis || [];
         popularFiltros(todosImoveis);
         aplicarFiltros();
@@ -181,23 +211,18 @@
     function popularFiltros(lista) {
       const regioes = [...new Set(lista.map(i => i.regiao).filter(Boolean))].sort();
       const tipos = [...new Set(lista.map(i => i.tipo).filter(Boolean))].sort();
-      const statusList = [...new Set(lista.map(i => i.status).filter(Boolean))].sort();
 
       const selRegiao = document.getElementById('filtro-regiao');
       regioes.forEach(r => selRegiao.innerHTML += `<option value="${r}">${r}</option>`);
 
       const selTipo = document.getElementById('filtro-tipo');
       tipos.forEach(t => selTipo.innerHTML += `<option value="${t}">${t}</option>`);
-
-      const selStatus = document.getElementById('filtro-status');
-      statusList.forEach(s => selStatus.innerHTML += `<option value="${s}">${s}</option>`);
     }
 
     function aplicarFiltros() {
       const busca = document.getElementById('filtro-busca').value.toLowerCase();
       const regiao = document.getElementById('filtro-regiao').value;
       const tipo = document.getElementById('filtro-tipo').value;
-      const status = document.getElementById('filtro-status').value;
       const ordem = document.getElementById('ordenacao').value;
 
       let filtrados = todosImoveis.filter(i => {
@@ -208,8 +233,7 @@
           i.condominio.toLowerCase().includes(busca);
         const matchRegiao = !regiao || i.regiao === regiao;
         const matchTipo = !tipo || i.tipo === tipo;
-        const matchStatus = !status || i.status === status;
-        return matchBusca && matchRegiao && matchTipo && matchStatus;
+        return matchBusca && matchRegiao && matchTipo;
       });
 
       filtrados.sort((a, b) => {
@@ -225,7 +249,7 @@
     function renderizarCards(lista) {
       const grid = document.getElementById('grid-imoveis');
       const vazio = document.getElementById('sem-resultados');
-      document.getElementById('contador-resultados').textContent = `${lista.length} imóveis encontrados`;
+      document.getElementById('contador-resultados').textContent = `${lista.length} imóveis no acervo`;
 
       if (lista.length === 0) {
         grid.innerHTML = '';
@@ -235,7 +259,9 @@
 
       vazio.classList.add('hidden');
       grid.innerHTML = lista.map((imovel) => {
-        const capa = imovel.fotos.length > 0 ? imovel.fotos[0] : placeholderImg;
+        const capa = obterCapaImovel(imovel);
+        const totalFotos = (imovel.fotos ? imovel.fotos.length : 0) + (imovel.streetViewUrl ? 1 : 0);
+
         return `
           <article onclick="abrirModal('${imovel.item}')" class="group bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer flex flex-col">
             <div class="relative aspect-[4/3] bg-gray-100 overflow-hidden">
@@ -243,12 +269,13 @@
               <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-gray-900 text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm">
                 #${imovel.item}
               </span>
-              <span class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-lg shadow-sm ${corStatus(imovel.status)}">
-                ${imovel.status}
-              </span>
-              ${imovel.fotos.length > 1 ? `
+              ${imovel.streetViewUrl ? `
+                <span class="absolute top-3 right-3 bg-black/70 text-white text-[11px] font-medium px-2 py-0.5 rounded-md">
+                  Street View
+                </span>` : ''}
+              ${totalFotos > 1 ? `
                 <span class="absolute bottom-3 right-3 bg-black/65 text-white text-xs px-2 py-0.5 rounded-md">
-                  <i class="fa-regular fa-images mr-1"></i>${imovel.fotos.length}
+                  <i class="fa-regular fa-images mr-1"></i>${totalFotos}
                 </span>` : ''}
             </div>
 
@@ -275,14 +302,20 @@
     function abrirModal(itemId) {
       imovelAtualModal = todosImoveis.find(i => i.item === itemId);
       if (!imovelAtualModal) return;
+
       fotoAtualIndex = 0;
+      galeriaModal = [];
+      if (imovelAtualModal.streetViewUrl) galeriaModal.push(imovelAtualModal.streetViewUrl);
+      if (imovelAtualModal.fotos && imovelAtualModal.fotos.length > 0) {
+        galeriaModal.push(...imovelAtualModal.fotos);
+      }
+      if (galeriaModal.length === 0) galeriaModal.push(placeholderImg);
 
       document.getElementById('modal-badge-item').textContent = `ITEM #${imovelAtualModal.item}`;
       document.getElementById('modal-titulo').textContent = imovelAtualModal.endereco;
       document.getElementById('modal-valor').textContent = formatarMoeda(imovelAtualModal.valor);
       document.getElementById('modal-area').textContent = `${imovelAtualModal.areaUtil} m² / ${imovelAtualModal.areaTotal} m²`;
       document.getElementById('modal-tipo-regiao').textContent = `${imovelAtualModal.tipo} • ${imovelAtualModal.regiao}`;
-      document.getElementById('modal-status').textContent = imovelAtualModal.status;
       document.getElementById('modal-bairro').textContent = imovelAtualModal.bairro;
       document.getElementById('modal-cep').textContent = imovelAtualModal.cep;
 
@@ -297,24 +330,91 @@
       const queryMaps = encodeURIComponent(`${imovelAtualModal.endereco}, ${imovelAtualModal.bairro}, São Paulo - SP, ${imovelAtualModal.cep}`);
       document.getElementById('modal-btn-maps').href = `https://www.google.com/maps/search/?api=1&query=${queryMaps}`;
 
+      renderizarDescricaoModal(imovelAtualModal.descricao || {});
+      renderizarManutencoesModal(imovelAtualModal.manutencoes || []);
+      trocarAbaModal('descricao');
       atualizarGaleriaModal();
+
       document.getElementById('modal-detalhes').classList.remove('hidden');
     }
 
+    function renderizarChips(containerId, itens, vazioMsg) {
+      const el = document.getElementById(containerId);
+      if (!itens || itens.length === 0) {
+        el.innerHTML = `<span class="text-gray-400 italic">${vazioMsg}</span>`;
+        return;
+      }
+      el.innerHTML = itens.map(item => `
+        <span class="px-2.5 py-1 rounded-md bg-white border border-gray-200 text-gray-800">
+          <strong>${item.label}:</strong> ${item.valor}
+        </span>
+      `).join('');
+    }
+
+    function renderizarDescricaoModal(desc) {
+      renderizarChips('lista-areas-comuns', desc.comuns, 'Nenhuma área comum informada');
+      renderizarChips('lista-areas-privadas', desc.privadas, 'Nenhuma área privada informada');
+      renderizarChips('lista-condicoes', desc.condicoes, 'Nenhuma condição informada');
+    }
+
+    function renderizarManutencoesModal(lista) {
+      document.getElementById('modal-badge-manut').textContent = lista.length;
+      const container = document.getElementById('lista-manutencoes');
+
+      if (!lista || lista.length === 0) {
+        container.innerHTML = `<p class="text-sm text-gray-400 italic py-4">Nenhuma manutenção registrada para este imóvel.</p>`;
+        return;
+      }
+
+      container.innerHTML = lista.map(m => `
+        <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm text-gray-900">${m.servico || 'Serviço'}</span>
+              ${m.grupo ? `<span class="text-xs text-gray-500 bg-white px-2 py-0.5 rounded border border-gray-200">${m.grupo}</span>` : ''}
+            </div>
+            ${m.obs ? `<p class="text-xs text-gray-600">${m.obs}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${m.risco ? `<span class="text-xs font-semibold px-2 py-0.5 rounded bg-red-100 text-red-800">Risco: ${m.risco}</span>` : ''}
+            ${m.status ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded ${badgeManutencao(m.status)}">${m.status}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function trocarAbaModal(aba) {
+      const btnDesc = document.getElementById('tab-btn-descricao');
+      const btnManut = document.getElementById('tab-btn-manutencoes');
+      const divDesc = document.getElementById('aba-modal-descricao');
+      const divManut = document.getElementById('aba-modal-manutencoes');
+
+      if (aba === 'descricao') {
+        btnDesc.className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 text-white transition';
+        btnManut.className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition';
+        divDesc.classList.remove('hidden');
+        divManut.classList.add('hidden');
+      } else {
+        btnManut.className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 text-white transition';
+        btnDesc.className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition';
+        divManut.classList.remove('hidden');
+        divDesc.classList.add('hidden');
+      }
+    }
+
     function atualizarGaleriaModal() {
-      const fotos = imovelAtualModal.fotos.length > 0 ? imovelAtualModal.fotos : [placeholderImg];
-      document.getElementById('modal-foto-principal').src = fotos[fotoAtualIndex];
-      document.getElementById('modal-contador-fotos').textContent = `${fotoAtualIndex + 1} / ${fotos.length}`;
+      document.getElementById('modal-foto-principal').src = galeriaModal[fotoAtualIndex];
+      document.getElementById('modal-contador-fotos').textContent = `${fotoAtualIndex + 1} / ${galeriaModal.length}`;
 
       const miniaturas = document.getElementById('modal-miniaturas');
-      miniaturas.innerHTML = fotos.map((url, idx) => `
+      miniaturas.innerHTML = galeriaModal.map((url, idx) => `
         <img src="${url}" onclick="selecionarFotoModal(${idx})"
           class="w-16 h-12 object-cover rounded-lg cursor-pointer border-2 transition ${idx === fotoAtualIndex ? 'border-rose-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}">
       `).join('');
     }
 
     function mudarFotoModal(direcao) {
-      const total = imovelAtualModal.fotos.length || 1;
+      const total = galeriaModal.length || 1;
       fotoAtualIndex = (fotoAtualIndex + direcao + total) % total;
       atualizarGaleriaModal();
     }
@@ -328,12 +428,10 @@
       document.getElementById('modal-detalhes').classList.add('hidden');
     }
 
-    // Listeners dos filtros
-    ['filtro-busca', 'filtro-regiao', 'filtro-tipo', 'filtro-status', 'ordenacao'].forEach(id => {
+    ['filtro-busca', 'filtro-regiao', 'filtro-tipo', 'ordenacao'].forEach(id => {
       document.getElementById(id).addEventListener('input', aplicarFiltros);
     });
 
-    // Fecha modal ao clicar fora ou apertar ESC
     document.getElementById('modal-detalhes').addEventListener('click', (e) => {
       if (e.target.id === 'modal-detalhes') fecharModal();
     });
