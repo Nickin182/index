@@ -62,19 +62,11 @@
         <select id="filtro-tipo" aria-label="Tipo de imóvel" class="shrink-0 px-3 py-1.5 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
           <option value="">Todos os tipos</option>
         </select>
-        <select id="filtro-preco" aria-label="Faixa de valor" class="shrink-0 px-3 py-1.5 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
-          <option value="">Qualquer valor</option>
-          <option value="0-1500">Até R$ 1.500</option>
-          <option value="1500-3000">R$ 1.500 – 3.000</option>
-          <option value="3000-6000">R$ 3.000 – 6.000</option>
-          <option value="6000-">Acima de R$ 6.000</option>
-        </select>
         <select id="ordenacao" aria-label="Ordenar" class="shrink-0 px-3 py-1.5 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-300 ml-auto">
           <option value="item-asc">Ordenar: Nº do item</option>
           <option value="valor-asc">Menor valor</option>
           <option value="valor-desc">Maior valor</option>
           <option value="area-desc">Maior área útil</option>
-          <option value="m2-asc">Menor valor por m²</option>
         </select>
       </div>
     </div>
@@ -155,7 +147,6 @@
           <div class="bg-rose-50 border border-rose-100 rounded-xl p-3 col-span-2 sm:col-span-1">
             <dt class="text-xs text-rose-700">Valor</dt>
             <dd id="modal-valor" class="text-lg font-bold text-gray-900"></dd>
-            <dd id="modal-m2" class="text-[11px] text-gray-500"></dd>
           </div>
           <div class="bg-gray-50 border border-gray-200 rounded-xl p-3">
             <dt class="text-xs text-gray-500">Área útil</dt>
@@ -248,7 +239,6 @@
 
     const formatarMoeda = (v) => num(v) > 0 ? num(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) : 'Sob consulta';
     const formatarM2 = (v) => num(v) > 0 ? `${num(v).toLocaleString('pt-BR')} m²` : '—';
-    const valorM2 = (i) => (num(i.valor) > 0 && num(i.areaUtil) > 0) ? num(i.valor) / num(i.areaUtil) : 0;
 
     let todosImoveis = [];
     let filtrados = [];
@@ -337,14 +327,12 @@
     }
 
     /* ---------- Filtros ---------- */
-    const filtrosAtivos = () => !!($('filtro-busca').value.trim() || $('filtro-regiao').value || $('filtro-tipo').value || $('filtro-preco').value || soFavoritos);
+    const filtrosAtivos = () => !!($('filtro-busca').value.trim() || $('filtro-regiao').value || $('filtro-tipo').value || soFavoritos);
 
     function aplicarFiltros() {
       const busca = norm($('filtro-busca').value.trim());
       const regiao = $('filtro-regiao').value;
       const tipo = $('filtro-tipo').value;
-      const [pMin, pMax] = ($('filtro-preco').value || '').split('-').map(v => v === '' ? null : Number(v));
-      const faixa = $('filtro-preco').value !== '';
       const ordem = $('ordenacao').value;
 
       filtrados = todosImoveis.filter(i => {
@@ -354,11 +342,6 @@
         }
         if (regiao && i.regiao !== regiao) return false;
         if (tipo && i.tipo !== tipo) return false;
-        if (faixa) {
-          const v = num(i.valor);
-          if (pMin !== null && v < pMin) return false;
-          if (pMax !== null && v > pMax) return false;
-        }
         if (soFavoritos && !favoritos.has(i.item)) return false;
         return true;
       });
@@ -370,7 +353,6 @@
           case 'valor-asc': return fim(num(a.valor), true) - fim(num(b.valor), true);
           case 'valor-desc': return fim(num(b.valor), false) - fim(num(a.valor), false);
           case 'area-desc': return num(b.areaUtil) - num(a.areaUtil);
-          case 'm2-asc': return fim(valorM2(a), true) - fim(valorM2(b), true);
           default: return a.item.localeCompare(b.item, 'pt-BR', { numeric: true });
         }
       });
@@ -384,7 +366,6 @@
       $('filtro-busca').value = '';
       $('filtro-regiao').value = '';
       $('filtro-tipo').value = '';
-      $('filtro-preco').value = '';
       $('ordenacao').value = 'item-asc';
       soFavoritos = false;
       atualizarBotaoFavoritos();
@@ -398,7 +379,6 @@
       set('q', $('filtro-busca').value.trim());
       set('regiao', $('filtro-regiao').value);
       set('tipo', $('filtro-tipo').value);
-      set('preco', $('filtro-preco').value);
       set('ordem', $('ordenacao').value !== 'item-asc' ? $('ordenacao').value : '');
       set('fav', soFavoritos ? '1' : '');
       const h = p.toString();
@@ -410,7 +390,6 @@
       const setSel = (id, v) => { const el = $(id); if (v && [...el.options].some(o => o.value === v)) el.value = v; };
       setSel('filtro-regiao', p.get('regiao'));
       setSel('filtro-tipo', p.get('tipo'));
-      setSel('filtro-preco', p.get('preco'));
       setSel('ordenacao', p.get('ordem'));
       soFavoritos = p.get('fav') === '1';
       atualizarBotaoFavoritos();
@@ -424,7 +403,6 @@
     function cardHTML(i) {
       const totalFotos = (i.fotos ? i.fotos.length : 0) + (i.streetViewUrl ? 1 : 0);
       const fav = favoritos.has(i.item);
-      const m2 = valorM2(i);
       const nManut = (i.manutencoes || []).length;
       return `
         <article class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col relative">
@@ -441,8 +419,7 @@
               ${nManut > 0 ? `<span class="absolute bottom-2 left-2 bg-amber-500 text-white text-[11px] px-1.5 py-0.5 rounded" title="${nManut} manutenção(ões) registrada(s)"><i class="fa-solid fa-wrench mr-1" aria-hidden="true"></i>${nManut}</span>` : ''}
             </div>
             <div class="p-3 flex-1 flex flex-col w-full">
-              <p class="text-lg font-bold text-gray-900 leading-tight">${formatarMoeda(i.valor)}
-                ${m2 ? `<span class="text-[11px] font-normal text-gray-500 ml-1">${Math.round(m2).toLocaleString('pt-BR')}/m²</span>` : ''}</p>
+              <p class="text-lg font-bold text-gray-900 leading-tight">${formatarMoeda(i.valor)}</p>
               <h3 class="font-semibold text-sm text-gray-900 mt-1 line-clamp-1">${esc(i.bairro)}</h3>
               <p class="text-xs text-gray-500 line-clamp-1">${esc(i.endereco)}</p>
               <div class="mt-auto pt-2.5 flex flex-wrap gap-1.5 text-[11px]">
@@ -521,8 +498,6 @@
       $('modal-titulo').textContent = im.endereco || 'Imóvel';
       $('modal-subtitulo').textContent = [im.bairro, im.condominio].filter(Boolean).join(' • ');
       $('modal-valor').textContent = formatarMoeda(im.valor);
-      const m2 = valorM2(im);
-      $('modal-m2').textContent = m2 ? `${Math.round(m2).toLocaleString('pt-BR')} por m² útil` : '';
       $('modal-area-util').textContent = formatarM2(im.areaUtil);
       $('modal-area-total').textContent = formatarM2(im.areaTotal);
       $('modal-tipo-regiao').textContent = [im.tipo, im.regiao].filter(Boolean).join(' • ') || '—';
@@ -656,7 +631,7 @@
     /* ---------- Eventos ---------- */
     const aplicarDebounce = debounce(aplicarFiltros, 180);
     $('filtro-busca').addEventListener('input', aplicarDebounce);
-    ['filtro-regiao', 'filtro-tipo', 'filtro-preco', 'ordenacao'].forEach(id => $(id).addEventListener('change', aplicarFiltros));
+    ['filtro-regiao', 'filtro-tipo', 'ordenacao'].forEach(id => $(id).addEventListener('change', aplicarFiltros));
     $('btn-limpar').addEventListener('click', limparFiltros);
     $('btn-limpar-vazio').addEventListener('click', limparFiltros);
     $('btn-tentar').addEventListener('click', carregarDados);
