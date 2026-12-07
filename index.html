@@ -3,442 +3,720 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e11d48">
   <title>Acervo Vacante</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    html { scroll-behavior: smooth; }
+    body.modal-aberto { overflow: hidden; }
+    .skeleton { background: linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 37%,#f1f5f9 63%); background-size: 400% 100%; animation: sk 1.4s ease infinite; }
+    @keyframes sk { 0%{background-position:100% 50%} 100%{background-position:0 50%} }
+    @keyframes subir { from{transform:translateY(24px);opacity:0} to{transform:none;opacity:1} }
+    .anim-subir { animation: subir .22s ease-out; }
+    @media (prefers-reduced-motion: reduce) { .skeleton,.anim-subir{animation:none} html{scroll-behavior:auto} }
+    :focus-visible { outline: 2px solid #e11d48; outline-offset: 2px; }
   </style>
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased">
 
-  <!-- Cabeçalho Fixo -->
-  <header class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center font-bold text-lg">
+  <a href="#grid-imoveis" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Ir para os imóveis</a>
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-2">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center" aria-hidden="true">
             <i class="fa-solid fa-building"></i>
           </div>
-          <div>
-            <h1 class="text-xl font-bold tracking-tight text-gray-900">Acervo Vacante</h1>
-            <p class="text-xs text-gray-500" id="contador-resultados">Carregando acervo...</p>
+          <div class="hidden sm:block leading-tight">
+            <h1 class="text-lg font-bold tracking-tight text-gray-900">Acervo Vacante</h1>
+            <p class="text-[11px] text-gray-500">Catálogo de imóveis</p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative flex-1 min-w-[200px]">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-sm"></i>
-            <input type="text" id="filtro-busca" placeholder="Bairro, endereço ou item..."
-              class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-rose-500">
-          </div>
-
-          <select id="filtro-regiao" class="px-3 py-2 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
-            <option value="">Todas Regiões</option>
-          </select>
-
-          <select id="filtro-tipo" class="px-3 py-2 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
-            <option value="">Todos Tipos</option>
-          </select>
-
-          <select id="ordenacao" class="px-3 py-2 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
-            <option value="item-asc">Ordenar: Item</option>
-            <option value="valor-asc">Menor Valor</option>
-            <option value="valor-desc">Maior Valor</option>
-            <option value="area-desc">Maior Área Útil</option>
-          </select>
+        <div class="relative flex-1">
+          <label for="filtro-busca" class="sr-only">Buscar imóvel</label>
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm" aria-hidden="true"></i>
+          <input type="search" id="filtro-busca" placeholder="Buscar por bairro, endereço, condomínio ou nº do item"
+            autocomplete="off"
+            class="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-100 border border-transparent rounded-full focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200">
         </div>
+
+        <button id="btn-favoritos" type="button" aria-pressed="false" title="Mostrar só favoritos"
+          class="shrink-0 h-10 px-3.5 rounded-full border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+          <i class="fa-regular fa-heart text-rose-600" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Favoritos</span>
+          <span id="contador-favoritos" class="text-xs bg-gray-100 rounded-full px-1.5 min-w-[1.25rem] text-center">0</span>
+        </button>
+      </div>
+
+      <!-- Filtros -->
+      <div class="mt-2.5 flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1" role="group" aria-label="Filtros">
+        <select id="filtro-regiao" aria-label="Região" class="shrink-0 px-3 py-1.5 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+          <option value="">Todas as regiões</option>
+        </select>
+        <select id="filtro-tipo" aria-label="Tipo de imóvel" class="shrink-0 px-3 py-1.5 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+          <option value="">Todos os tipos</option>
+        </select>
+        <select id="filtro-preco" aria-label="Faixa de valor" class="shrink-0 px-3 py-1.5 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+          <option value="">Qualquer valor</option>
+          <option value="0-1500">Até R$ 1.500</option>
+          <option value="1500-3000">R$ 1.500 – 3.000</option>
+          <option value="3000-6000">R$ 3.000 – 6.000</option>
+          <option value="6000-">Acima de R$ 6.000</option>
+        </select>
+        <select id="ordenacao" aria-label="Ordenar" class="shrink-0 px-3 py-1.5 text-sm border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-300 ml-auto">
+          <option value="item-asc">Ordenar: Nº do item</option>
+          <option value="valor-asc">Menor valor</option>
+          <option value="valor-desc">Maior valor</option>
+          <option value="area-desc">Maior área útil</option>
+          <option value="m2-asc">Menor valor por m²</option>
+        </select>
       </div>
     </div>
   </header>
 
-  <!-- Grade de Imóveis -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div id="loading" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-      <div class="animate-pulse bg-white rounded-xl h-64 border border-gray-200"></div>
-      <div class="animate-pulse bg-white rounded-xl h-64 border border-gray-200"></div>
-      <div class="animate-pulse bg-white rounded-xl h-64 border border-gray-200"></div>
-      <div class="animate-pulse bg-white rounded-xl h-64 border border-gray-200"></div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <!-- Barra de status -->
+    <div class="flex items-center justify-between mb-4 min-h-[1.75rem]">
+      <p id="contador-resultados" class="text-sm text-gray-600" role="status" aria-live="polite">Carregando acervo...</p>
+      <button id="btn-limpar" type="button" class="hidden text-sm font-medium text-rose-600 hover:underline">
+        <i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i>Limpar filtros
+      </button>
     </div>
 
-    <div id="grid-imoveis" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    <!-- Skeleton -->
+    <div id="loading" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" aria-hidden="true"></div>
 
+    <!-- Grade -->
+    <div id="grid-imoveis" class="hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+
+    <div id="paginacao" class="hidden text-center mt-8">
+      <button id="btn-mais" type="button" class="px-6 py-2.5 rounded-full bg-white border border-gray-300 text-sm font-semibold text-gray-800 hover:bg-gray-50 shadow-sm">
+        Mostrar mais imóveis
+      </button>
+    </div>
+
+    <!-- Sem resultados -->
     <div id="sem-resultados" class="hidden text-center py-16">
-      <i class="fa-regular fa-folder-open text-4xl text-gray-300 mb-3"></i>
-      <h3 class="text-lg font-medium text-gray-900">Nenhum imóvel encontrado</h3>
-      <p class="text-sm text-gray-500">Tente ajustar os filtros de busca acima.</p>
+      <i class="fa-regular fa-folder-open text-4xl text-gray-300 mb-3" aria-hidden="true"></i>
+      <h2 class="text-lg font-medium text-gray-900">Nenhum imóvel encontrado</h2>
+      <p class="text-sm text-gray-500 mb-4">Tente ajustar ou remover alguns filtros.</p>
+      <button id="btn-limpar-vazio" type="button" class="px-4 py-2 rounded-full bg-rose-600 text-white text-sm font-medium hover:bg-rose-700">Limpar filtros</button>
+    </div>
+
+    <!-- Erro -->
+    <div id="erro" class="hidden text-center py-16">
+      <i class="fa-solid fa-triangle-exclamation text-4xl text-amber-400 mb-3" aria-hidden="true"></i>
+      <h2 class="text-lg font-medium text-gray-900">Não foi possível carregar o acervo</h2>
+      <p id="erro-msg" class="text-sm text-gray-500 mb-4"></p>
+      <button id="btn-tentar" type="button" class="px-4 py-2 rounded-full bg-rose-600 text-white text-sm font-medium hover:bg-rose-700">Tentar novamente</button>
     </div>
   </main>
 
-  <!-- Modal de Detalhes do Imóvel -->
-  <div id="modal-detalhes" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 bg-white px-6 py-4 border-b border-gray-200 flex items-center justify-between z-10">
-        <div>
-          <span id="modal-badge-item" class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md"></span>
-          <h2 id="modal-titulo" class="text-lg font-bold text-gray-900 mt-1"></h2>
+  <!-- Modal -->
+  <div id="modal-detalhes" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm items-end sm:items-center justify-center sm:p-4"
+       role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div id="modal-caixa" class="anim-subir bg-white w-full sm:max-w-4xl rounded-t-3xl sm:rounded-2xl max-h-[95vh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+
+      <div class="px-5 py-3.5 border-b border-gray-200 flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <span id="modal-badge-item" class="text-[11px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md"></span>
+          <h2 id="modal-titulo" class="text-base sm:text-lg font-bold text-gray-900 mt-1 truncate"></h2>
+          <p id="modal-subtitulo" class="text-xs text-gray-500 truncate"></p>
         </div>
-        <button onclick="fecharModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">
-          <i class="fa-solid fa-xmark"></i>
+        <button id="btn-fechar" type="button" aria-label="Fechar detalhes" class="shrink-0 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
 
-      <div class="p-6 space-y-6">
-        <!-- Galeria Principal -->
-        <div class="relative bg-gray-100 rounded-xl overflow-hidden aspect-video flex items-center justify-center">
-          <img id="modal-foto-principal" src="" alt="Foto do imóvel" class="w-full h-full object-cover">
-          <button onclick="mudarFotoModal(-1)" class="absolute left-3 bg-white/90 hover:bg-white w-9 h-9 rounded-full shadow flex items-center justify-center">
-            <i class="fa-solid fa-chevron-left text-sm"></i>
-          </button>
-          <button onclick="mudarFotoModal(1)" class="absolute right-3 bg-white/90 hover:bg-white w-9 h-9 rounded-full shadow flex items-center justify-center">
-            <i class="fa-solid fa-chevron-right text-sm"></i>
-          </button>
-          <span id="modal-contador-fotos" class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1 rounded-full"></span>
-        </div>
-
-        <!-- Miniaturas -->
-        <div id="modal-miniaturas" class="flex gap-2 overflow-x-auto pb-2 hide-scrollbar"></div>
-
-        <!-- Ficha Técnica -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
-          <div>
-            <p class="text-xs text-gray-500">Valor</p>
-            <p id="modal-valor" class="text-base font-bold text-gray-900"></p>
-          </div>
-          <div>
-            <p class="text-xs text-gray-500">Área Útil / Total</p>
-            <p id="modal-area" class="text-base font-semibold text-gray-900"></p>
-          </div>
-          <div>
-            <p class="text-xs text-gray-500">Tipo / Região</p>
-            <p id="modal-tipo-regiao" class="text-base font-semibold text-gray-900"></p>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-gray-100">
-          <div class="text-sm text-gray-600 space-y-1">
-            <p><strong class="text-gray-800">Bairro:</strong> <span id="modal-bairro"></span> — <strong class="text-gray-800">CEP:</strong> <span id="modal-cep"></span></p>
-            <p id="modal-condominio-wrap"><strong class="text-gray-800">Condomínio:</strong> <span id="modal-condominio"></span></p>
-          </div>
-          <a id="modal-btn-maps" href="#" target="_blank" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium rounded-xl transition">
-            <i class="fa-solid fa-location-dot"></i> Ver no Google Maps
-          </a>
-        </div>
-
-        <!-- Navegação de Seções Internas do Imóvel -->
-        <div class="border-t border-gray-200 pt-4">
-          <div class="flex gap-2 border-b border-gray-200 pb-3 mb-4">
-            <button type="button" id="tab-btn-descricao" onclick="trocarAbaModal('descricao')"
-              class="px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 text-white transition">
-              <i class="fa-solid fa-list-check mr-1.5"></i>Descrição (Áreas)
+      <div class="overflow-y-auto flex-1 p-5 space-y-5">
+        <!-- Galeria -->
+        <div>
+          <div id="galeria" class="relative bg-gray-100 rounded-xl overflow-hidden aspect-[4/3] sm:aspect-video select-none">
+            <img id="modal-foto-principal" src="" alt="" class="w-full h-full object-cover">
+            <button id="btn-prev" type="button" aria-label="Foto anterior" class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white w-10 h-10 rounded-full shadow flex items-center justify-center">
+              <i class="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
             </button>
-            <button type="button" id="tab-btn-manutencoes" onclick="trocarAbaModal('manutencoes')"
-              class="px-4 py-2 text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition">
-              <i class="fa-solid fa-wrench mr-1.5"></i>Manutenções <span id="modal-badge-manut" class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-white/80">0</span>
+            <button id="btn-next" type="button" aria-label="Próxima foto" class="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white w-10 h-10 rounded-full shadow flex items-center justify-center">
+              <i class="fa-solid fa-chevron-right text-sm" aria-hidden="true"></i>
+            </button>
+            <span id="modal-contador-fotos" class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1 rounded-full"></span>
+          </div>
+          <div id="modal-miniaturas" class="flex gap-2 overflow-x-auto pt-2 hide-scrollbar"></div>
+        </div>
+
+        <!-- Ficha técnica -->
+        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-rose-50 border border-rose-100 rounded-xl p-3 col-span-2 sm:col-span-1">
+            <dt class="text-xs text-rose-700">Valor</dt>
+            <dd id="modal-valor" class="text-lg font-bold text-gray-900"></dd>
+            <dd id="modal-m2" class="text-[11px] text-gray-500"></dd>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3">
+            <dt class="text-xs text-gray-500">Área útil</dt>
+            <dd id="modal-area-util" class="font-semibold text-gray-900"></dd>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3">
+            <dt class="text-xs text-gray-500">Área total</dt>
+            <dd id="modal-area-total" class="font-semibold text-gray-900"></dd>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 col-span-2 sm:col-span-1">
+            <dt class="text-xs text-gray-500">Tipo • Região</dt>
+            <dd id="modal-tipo-regiao" class="font-semibold text-gray-900 text-sm"></dd>
+          </div>
+        </dl>
+
+        <div class="text-sm text-gray-600 space-y-1">
+          <p><i class="fa-solid fa-location-dot text-gray-400 w-4" aria-hidden="true"></i>
+            <span id="modal-endereco-completo"></span></p>
+          <p id="modal-condominio-wrap"><i class="fa-regular fa-building text-gray-400 w-4" aria-hidden="true"></i>
+            <strong class="text-gray-800">Condomínio:</strong> <span id="modal-condominio"></span></p>
+        </div>
+
+        <!-- Abas -->
+        <div>
+          <div class="flex gap-2 border-b border-gray-200 pb-3 mb-4" role="tablist">
+            <button type="button" role="tab" id="tab-btn-descricao" aria-controls="aba-modal-descricao" aria-selected="true" data-aba="descricao"
+              class="px-4 py-2 text-sm font-semibold rounded-lg transition">
+              <i class="fa-solid fa-list-check mr-1.5" aria-hidden="true"></i>Descrição
+            </button>
+            <button type="button" role="tab" id="tab-btn-manutencoes" aria-controls="aba-modal-manutencoes" aria-selected="false" data-aba="manutencoes"
+              class="px-4 py-2 text-sm font-semibold rounded-lg transition">
+              <i class="fa-solid fa-wrench mr-1.5" aria-hidden="true"></i>Manutenções
+              <span id="modal-badge-manut" class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-white/80 text-gray-800">0</span>
             </button>
           </div>
 
-          <!-- Aba Descrição -->
-          <div id="aba-modal-descricao" class="space-y-4">
+          <div id="aba-modal-descricao" role="tabpanel" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
-                <h4 class="text-sm font-bold text-gray-900 mb-2">Áreas Comuns</h4>
+              <section class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                <h3 class="text-sm font-bold text-gray-900 mb-2">Áreas comuns</h3>
                 <div id="lista-areas-comuns" class="flex flex-wrap gap-1.5 text-xs"></div>
-              </div>
-              <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
-                <h4 class="text-sm font-bold text-gray-900 mb-2">Áreas Privadas</h4>
+              </section>
+              <section class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                <h3 class="text-sm font-bold text-gray-900 mb-2">Áreas privadas</h3>
                 <div id="lista-areas-privadas" class="flex flex-wrap gap-1.5 text-xs"></div>
-              </div>
+              </section>
             </div>
-            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
-              <h4 class="text-sm font-bold text-gray-900 mb-2">Condições / Vistoria</h4>
+            <section class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+              <h3 class="text-sm font-bold text-gray-900 mb-2">Condições / Vistoria</h3>
               <div id="lista-condicoes" class="flex flex-wrap gap-1.5 text-xs"></div>
-            </div>
+            </section>
           </div>
 
-          <!-- Aba Manutenções -->
-          <div id="aba-modal-manutencoes" class="hidden">
+          <div id="aba-modal-manutencoes" role="tabpanel" class="hidden">
             <div id="lista-manutencoes" class="space-y-2.5"></div>
           </div>
         </div>
       </div>
+
+      <!-- Rodapé de ações -->
+      <div class="shrink-0 border-t border-gray-200 bg-white px-5 py-3 flex items-center gap-2">
+        <button id="modal-btn-fav" type="button" aria-pressed="false" aria-label="Favoritar"
+          class="w-11 h-11 shrink-0 rounded-xl border border-gray-300 hover:bg-gray-50 flex items-center justify-center text-rose-600">
+          <i class="fa-regular fa-heart" aria-hidden="true"></i>
+        </button>
+        <button id="modal-btn-share" type="button" aria-label="Compartilhar"
+          class="w-11 h-11 shrink-0 rounded-xl border border-gray-300 hover:bg-gray-50 flex items-center justify-center text-gray-700">
+          <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+        </button>
+        <a id="modal-btn-maps" href="#" target="_blank" rel="noopener"
+          class="flex-1 h-11 inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium rounded-xl transition">
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Ver no Google Maps
+        </a>
+      </div>
     </div>
   </div>
 
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-gray-900 text-white text-sm px-4 py-2 rounded-full shadow-lg" role="status"></div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwAmsCgC_lbPFJKDUVPxXlj4PxxgVuXVByfFdBn52v3njavfiCndY8pahDXr3178n_F/exec';
+    const POR_PAGINA = 24;
+    const PLACEHOLDER = 'https://placehold.co/800x600/e2e8f0/64748b?text=Sem+Foto+Cadastrada';
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const norm = (v) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const num = (v) => Number(v) || 0;
+
+    const formatarMoeda = (v) => num(v) > 0 ? num(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) : 'Sob consulta';
+    const formatarM2 = (v) => num(v) > 0 ? `${num(v).toLocaleString('pt-BR')} m²` : '—';
+    const valorM2 = (i) => (num(i.valor) > 0 && num(i.areaUtil) > 0) ? num(i.valor) / num(i.areaUtil) : 0;
 
     let todosImoveis = [];
-    let imovelAtualModal = null;
-    let galeriaModal = [];
-    let fotoAtualIndex = 0;
+    let filtrados = [];
+    let visiveis = POR_PAGINA;
+    let imovelAtual = null;
+    let galeria = [];
+    let fotoIdx = 0;
+    let elementoAnterior = null;
+    let soFavoritos = false;
+    let favoritos = new Set();
 
-    const formatarMoeda = (val) => val ? val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'Sob consulta';
-    const placeholderImg = 'https://placehold.co/800x600/e2e8f0/64748b?text=Sem+Foto+Cadastrada';
+    try { favoritos = new Set(JSON.parse(localStorage.getItem('acervo-favoritos') || '[]')); } catch (e) {}
+    const salvarFavoritos = () => { try { localStorage.setItem('acervo-favoritos', JSON.stringify([...favoritos])); } catch (e) {} };
 
-    function obterCapaImovel(imovel) {
-      if (imovel.streetViewUrl) return imovel.streetViewUrl;
-      if (imovel.fotos && imovel.fotos.length > 0) return imovel.fotos[0];
-      return placeholderImg;
+    /* ---------- Utilidades ---------- */
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.add('hidden'), 2200);
     }
+    const debounce = (fn, ms = 200) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+    function capaDe(i) {
+      if (i.streetViewUrl) return i.streetViewUrl;
+      if (i.fotos && i.fotos.length) return i.fotos[0];
+      return PLACEHOLDER;
+    }
+    function fallbackImg(img) { img.onerror = null; img.src = PLACEHOLDER; }
+    window.fallbackImg = fallbackImg;
 
     function badgeManutencao(status) {
-      const s = String(status || '').toLowerCase();
+      const s = norm(status);
       if (s.includes('conclu')) return 'bg-emerald-100 text-emerald-800';
       if (s.includes('manuten') || s.includes('andamento')) return 'bg-blue-100 text-blue-800';
       return 'bg-amber-100 text-amber-800';
     }
+    function badgeRisco(risco) {
+      const r = norm(risco);
+      if (r.includes('alto') || r.includes('crit')) return 'bg-red-100 text-red-800';
+      if (r.includes('medio')) return 'bg-orange-100 text-orange-800';
+      return 'bg-yellow-100 text-yellow-800';
+    }
+
+    /* ---------- Carregamento ---------- */
+    function mostrarSkeleton() {
+      $('loading').innerHTML = Array.from({ length: 8 }, () => `
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="skeleton h-40"></div>
+          <div class="p-3 space-y-2"><div class="skeleton h-3 w-2/3 rounded"></div><div class="skeleton h-4 w-1/2 rounded"></div><div class="skeleton h-3 w-3/4 rounded"></div></div>
+        </div>`).join('');
+      $('loading').classList.remove('hidden');
+      ['grid-imoveis', 'erro', 'sem-resultados', 'paginacao'].forEach(id => $(id).classList.add('hidden'));
+      $('grid-imoveis').classList.remove('grid');
+    }
 
     async function carregarDados() {
+      mostrarSkeleton();
+      $('contador-resultados').textContent = 'Carregando acervo...';
       try {
         const res = await fetch(API_URL);
+        if (!res.ok) throw new Error(`Servidor respondeu ${res.status}`);
         const data = await res.json();
-        if (data.status === 'erro') {
-          throw new Error(data.mensagem || 'Erro retornado pela API');
-        }
-        todosImoveis = data.imoveis || [];
+        if (data.status === 'erro') throw new Error(data.mensagem || 'Erro retornado pela API');
+        todosImoveis = (data.imoveis || []).map(i => ({ ...i, item: String(i.item ?? '') }));
         popularFiltros(todosImoveis);
+        lerFiltrosDaUrl();
+        $('loading').classList.add('hidden');
         aplicarFiltros();
-        document.getElementById('loading').classList.add('hidden');
-        document.getElementById('grid-imoveis').classList.remove('hidden');
+        abrirPelaUrl();
       } catch (err) {
         console.error(err);
-        document.getElementById('contador-resultados').textContent = 'Erro ao carregar dados. Verifique a URL da API.';
+        $('loading').classList.add('hidden');
+        $('erro-msg').textContent = err.message || 'Verifique sua conexão e tente novamente.';
+        $('erro').classList.remove('hidden');
+        $('contador-resultados').textContent = '';
       }
     }
 
     function popularFiltros(lista) {
-      const regioes = [...new Set(lista.map(i => i.regiao).filter(Boolean))].sort();
-      const tipos = [...new Set(lista.map(i => i.tipo).filter(Boolean))].sort();
-
-      const selRegiao = document.getElementById('filtro-regiao');
-      regioes.forEach(r => selRegiao.innerHTML += `<option value="${r}">${r}</option>`);
-
-      const selTipo = document.getElementById('filtro-tipo');
-      tipos.forEach(t => selTipo.innerHTML += `<option value="${t}">${t}</option>`);
+      const regioes = [...new Set(lista.map(i => i.regiao).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const tipos = [...new Set(lista.map(i => i.tipo).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      $('filtro-regiao').innerHTML = '<option value="">Todas as regiões</option>' + regioes.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+      $('filtro-tipo').innerHTML = '<option value="">Todos os tipos</option>' + tipos.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
     }
+
+    /* ---------- Filtros ---------- */
+    const filtrosAtivos = () => !!($('filtro-busca').value.trim() || $('filtro-regiao').value || $('filtro-tipo').value || $('filtro-preco').value || soFavoritos);
 
     function aplicarFiltros() {
-      const busca = document.getElementById('filtro-busca').value.toLowerCase();
-      const regiao = document.getElementById('filtro-regiao').value;
-      const tipo = document.getElementById('filtro-tipo').value;
-      const ordem = document.getElementById('ordenacao').value;
+      const busca = norm($('filtro-busca').value.trim());
+      const regiao = $('filtro-regiao').value;
+      const tipo = $('filtro-tipo').value;
+      const [pMin, pMax] = ($('filtro-preco').value || '').split('-').map(v => v === '' ? null : Number(v));
+      const faixa = $('filtro-preco').value !== '';
+      const ordem = $('ordenacao').value;
 
-      let filtrados = todosImoveis.filter(i => {
-        const matchBusca = !busca ||
-          i.bairro.toLowerCase().includes(busca) ||
-          i.endereco.toLowerCase().includes(busca) ||
-          i.item.includes(busca) ||
-          i.condominio.toLowerCase().includes(busca);
-        const matchRegiao = !regiao || i.regiao === regiao;
-        const matchTipo = !tipo || i.tipo === tipo;
-        return matchBusca && matchRegiao && matchTipo;
+      filtrados = todosImoveis.filter(i => {
+        if (busca) {
+          const alvo = norm(`${i.item} ${i.bairro} ${i.endereco} ${i.condominio} ${i.cep}`);
+          if (!alvo.includes(busca)) return false;
+        }
+        if (regiao && i.regiao !== regiao) return false;
+        if (tipo && i.tipo !== tipo) return false;
+        if (faixa) {
+          const v = num(i.valor);
+          if (pMin !== null && v < pMin) return false;
+          if (pMax !== null && v > pMax) return false;
+        }
+        if (soFavoritos && !favoritos.has(i.item)) return false;
+        return true;
       });
 
+      // imóveis sem valor/área sempre ao final nas ordenações numéricas
+      const fim = (v, asc) => v > 0 ? v : (asc ? Infinity : -Infinity);
       filtrados.sort((a, b) => {
-        if (ordem === 'valor-asc') return a.valor - b.valor;
-        if (ordem === 'valor-desc') return b.valor - a.valor;
-        if (ordem === 'area-desc') return b.areaUtil - a.areaUtil;
-        return a.item.localeCompare(b.item);
+        switch (ordem) {
+          case 'valor-asc': return fim(num(a.valor), true) - fim(num(b.valor), true);
+          case 'valor-desc': return fim(num(b.valor), false) - fim(num(a.valor), false);
+          case 'area-desc': return num(b.areaUtil) - num(a.areaUtil);
+          case 'm2-asc': return fim(valorM2(a), true) - fim(valorM2(b), true);
+          default: return a.item.localeCompare(b.item, 'pt-BR', { numeric: true });
+        }
       });
 
-      renderizarCards(filtrados);
+      visiveis = POR_PAGINA;
+      salvarFiltrosNaUrl();
+      renderizarCards();
     }
 
-    function renderizarCards(lista) {
-      const grid = document.getElementById('grid-imoveis');
-      const vazio = document.getElementById('sem-resultados');
-      document.getElementById('contador-resultados').textContent = `${lista.length} imóveis no acervo`;
+    function limparFiltros() {
+      $('filtro-busca').value = '';
+      $('filtro-regiao').value = '';
+      $('filtro-tipo').value = '';
+      $('filtro-preco').value = '';
+      $('ordenacao').value = 'item-asc';
+      soFavoritos = false;
+      atualizarBotaoFavoritos();
+      aplicarFiltros();
+    }
 
-      if (lista.length === 0) {
-        grid.innerHTML = '';
-        vazio.classList.remove('hidden');
-        return;
-      }
+    /* Estado na URL (links compartilháveis) */
+    function salvarFiltrosNaUrl() {
+      const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+      const set = (k, v) => v ? p.set(k, v) : p.delete(k);
+      set('q', $('filtro-busca').value.trim());
+      set('regiao', $('filtro-regiao').value);
+      set('tipo', $('filtro-tipo').value);
+      set('preco', $('filtro-preco').value);
+      set('ordem', $('ordenacao').value !== 'item-asc' ? $('ordenacao').value : '');
+      set('fav', soFavoritos ? '1' : '');
+      const h = p.toString();
+      history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+    }
+    function lerFiltrosDaUrl() {
+      const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+      $('filtro-busca').value = p.get('q') || '';
+      const setSel = (id, v) => { const el = $(id); if (v && [...el.options].some(o => o.value === v)) el.value = v; };
+      setSel('filtro-regiao', p.get('regiao'));
+      setSel('filtro-tipo', p.get('tipo'));
+      setSel('filtro-preco', p.get('preco'));
+      setSel('ordenacao', p.get('ordem'));
+      soFavoritos = p.get('fav') === '1';
+      atualizarBotaoFavoritos();
+    }
+    function abrirPelaUrl() {
+      const id = new URLSearchParams(location.hash.replace(/^#/, '')).get('imovel');
+      if (id) abrirModal(id, true);
+    }
 
-      vazio.classList.add('hidden');
-      grid.innerHTML = lista.map((imovel) => {
-        const capa = obterCapaImovel(imovel);
-        const totalFotos = (imovel.fotos ? imovel.fotos.length : 0) + (imovel.streetViewUrl ? 1 : 0);
-
-        return `
-          <article onclick="abrirModal('${imovel.item}')" class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">
-            <div class="relative h-36 sm:h-40 bg-gray-100 overflow-hidden">
-              <img src="${capa}" alt="${imovel.endereco}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-              <span class="absolute top-2 left-2 bg-white/95 backdrop-blur-sm text-gray-900 text-[11px] font-bold px-2 py-0.5 rounded-md shadow-sm">
-                #${imovel.item}
-              </span>
-              ${imovel.streetViewUrl ? `
-                <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-medium px-1.5 py-0.5 rounded">
-                  Street View
-                </span>` : ''}
-              ${totalFotos > 1 ? `
-                <span class="absolute bottom-2 right-2 bg-black/65 text-white text-[11px] px-1.5 py-0.5 rounded">
-                  <i class="fa-regular fa-images mr-1"></i>${totalFotos}
-                </span>` : ''}
+    /* ---------- Cards ---------- */
+    function cardHTML(i) {
+      const totalFotos = (i.fotos ? i.fotos.length : 0) + (i.streetViewUrl ? 1 : 0);
+      const fav = favoritos.has(i.item);
+      const m2 = valorM2(i);
+      const nManut = (i.manutencoes || []).length;
+      return `
+        <article class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col relative">
+          <button type="button" data-fav="${esc(i.item)}" aria-pressed="${fav}" aria-label="${fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}"
+            class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-white/95 shadow flex items-center justify-center text-rose-600 hover:scale-110 transition">
+            <i class="${fav ? 'fa-solid' : 'fa-regular'} fa-heart text-sm" aria-hidden="true"></i>
+          </button>
+          <button type="button" data-abrir="${esc(i.item)}" class="text-left flex-1 flex flex-col" aria-label="Ver detalhes do item ${esc(i.item)}, ${esc(i.endereco)}">
+            <div class="relative h-40 bg-gray-100 overflow-hidden w-full">
+              <img src="${esc(capaDe(i))}" alt="" loading="lazy" decoding="async" onerror="fallbackImg(this)"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+              <span class="absolute top-2 left-2 bg-white/95 text-gray-900 text-[11px] font-bold px-2 py-0.5 rounded-md shadow-sm">#${esc(i.item)}</span>
+              ${totalFotos > 1 ? `<span class="absolute bottom-2 right-2 bg-black/65 text-white text-[11px] px-1.5 py-0.5 rounded"><i class="fa-regular fa-images mr-1" aria-hidden="true"></i>${totalFotos}</span>` : ''}
+              ${nManut > 0 ? `<span class="absolute bottom-2 left-2 bg-amber-500 text-white text-[11px] px-1.5 py-0.5 rounded" title="${nManut} manutenção(ões) registrada(s)"><i class="fa-solid fa-wrench mr-1" aria-hidden="true"></i>${nManut}</span>` : ''}
             </div>
-
-            <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
-              <div>
-                <div class="flex items-center justify-between text-[11px] text-gray-500 mb-0.5">
-                  <span class="truncate">${imovel.tipo} • ${imovel.regiao}</span>
-                  <span class="shrink-0 ml-1">${imovel.areaUtil} m²</span>
-                </div>
-                <h3 class="font-bold text-sm text-gray-900 line-clamp-1">${imovel.bairro}</h3>
-                <p class="text-xs text-gray-600 line-clamp-1">${imovel.endereco}</p>
+            <div class="p-3 flex-1 flex flex-col w-full">
+              <p class="text-lg font-bold text-gray-900 leading-tight">${formatarMoeda(i.valor)}
+                ${m2 ? `<span class="text-[11px] font-normal text-gray-500 ml-1">${Math.round(m2).toLocaleString('pt-BR')}/m²</span>` : ''}</p>
+              <h3 class="font-semibold text-sm text-gray-900 mt-1 line-clamp-1">${esc(i.bairro)}</h3>
+              <p class="text-xs text-gray-500 line-clamp-1">${esc(i.endereco)}</p>
+              <div class="mt-auto pt-2.5 flex flex-wrap gap-1.5 text-[11px]">
+                ${i.tipo ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-medium">${esc(i.tipo)}</span>` : ''}
+                ${i.regiao ? `<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">${esc(i.regiao)}</span>` : ''}
+                ${num(i.areaUtil) ? `<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700"><i class="fa-solid fa-ruler-combined mr-1 text-gray-400" aria-hidden="true"></i>${formatarM2(i.areaUtil)}</span>` : ''}
               </div>
-
-              <div class="pt-1.5 border-t border-gray-100 flex items-baseline justify-between">
-                <span class="text-sm font-bold text-gray-900">${formatarMoeda(imovel.valor)}</span>
-                <span class="text-[11px] text-rose-600 font-medium group-hover:underline">Detalhes →</span>
-              </div>
             </div>
-          </article>
-        `;
-      }).join('');
+          </button>
+        </article>`;
     }
 
-    function abrirModal(itemId) {
-      imovelAtualModal = todosImoveis.find(i => i.item === itemId);
-      if (!imovelAtualModal) return;
+    function renderizarCards() {
+      const grid = $('grid-imoveis');
+      const total = filtrados.length;
+      const ativos = filtrosAtivos();
+      $('btn-limpar').classList.toggle('hidden', !ativos);
+      $('contador-resultados').textContent = total === todosImoveis.length
+        ? `${total} imóveis no acervo`
+        : `${total} de ${todosImoveis.length} imóveis`;
 
-      fotoAtualIndex = 0;
-      galeriaModal = [];
-      if (imovelAtualModal.streetViewUrl) galeriaModal.push(imovelAtualModal.streetViewUrl);
-      if (imovelAtualModal.fotos && imovelAtualModal.fotos.length > 0) {
-        galeriaModal.push(...imovelAtualModal.fotos);
-      }
-      if (galeriaModal.length === 0) galeriaModal.push(placeholderImg);
-
-      document.getElementById('modal-badge-item').textContent = `ITEM #${imovelAtualModal.item}`;
-      document.getElementById('modal-titulo').textContent = imovelAtualModal.endereco;
-      document.getElementById('modal-valor').textContent = formatarMoeda(imovelAtualModal.valor);
-      document.getElementById('modal-area').textContent = `${imovelAtualModal.areaUtil} m² / ${imovelAtualModal.areaTotal} m²`;
-      document.getElementById('modal-tipo-regiao').textContent = `${imovelAtualModal.tipo} • ${imovelAtualModal.regiao}`;
-      document.getElementById('modal-bairro').textContent = imovelAtualModal.bairro;
-      document.getElementById('modal-cep').textContent = imovelAtualModal.cep;
-
-      const condWrap = document.getElementById('modal-condominio-wrap');
-      if (imovelAtualModal.condominio) {
-        condWrap.classList.remove('hidden');
-        document.getElementById('modal-condominio').textContent = imovelAtualModal.condominio;
-      } else {
-        condWrap.classList.add('hidden');
-      }
-
-      const queryMaps = encodeURIComponent(`${imovelAtualModal.endereco}, ${imovelAtualModal.bairro}, São Paulo - SP, ${imovelAtualModal.cep}`);
-      document.getElementById('modal-btn-maps').href = `https://www.google.com/maps/search/?api=1&query=${queryMaps}`;
-
-      renderizarDescricaoModal(imovelAtualModal.descricao || {});
-      renderizarManutencoesModal(imovelAtualModal.manutencoes || []);
-      trocarAbaModal('descricao');
-      atualizarGaleriaModal();
-
-      document.getElementById('modal-detalhes').classList.remove('hidden');
-    }
-
-    function renderizarChips(containerId, itens, vazioMsg) {
-      const el = document.getElementById(containerId);
-      if (!itens || itens.length === 0) {
-        el.innerHTML = `<span class="text-gray-400 italic">${vazioMsg}</span>`;
+      $('erro').classList.add('hidden');
+      if (total === 0) {
+        grid.classList.add('hidden'); grid.classList.remove('grid');
+        $('paginacao').classList.add('hidden');
+        $('sem-resultados').classList.remove('hidden');
         return;
       }
-      el.innerHTML = itens.map(item => `
-        <span class="px-2.5 py-1 rounded-md bg-white border border-gray-200 text-gray-800">
-          <strong>${item.label}:</strong> ${item.valor}
-        </span>
-      `).join('');
+      $('sem-resultados').classList.add('hidden');
+      grid.classList.remove('hidden'); grid.classList.add('grid');
+      grid.innerHTML = filtrados.slice(0, visiveis).map(cardHTML).join('');
+
+      const restantes = total - visiveis;
+      $('paginacao').classList.toggle('hidden', restantes <= 0);
+      if (restantes > 0) $('btn-mais').textContent = `Mostrar mais (${Math.min(restantes, POR_PAGINA)} de ${restantes} restantes)`;
     }
 
-    function renderizarDescricaoModal(desc) {
-      renderizarChips('lista-areas-comuns', desc.comuns, 'Nenhuma área comum informada');
-      renderizarChips('lista-areas-privadas', desc.privadas, 'Nenhuma área privada informada');
-      renderizarChips('lista-condicoes', desc.condicoes, 'Nenhuma condição informada');
+    /* ---------- Favoritos ---------- */
+    function atualizarBotaoFavoritos() {
+      $('contador-favoritos').textContent = favoritos.size;
+      const b = $('btn-favoritos');
+      b.setAttribute('aria-pressed', soFavoritos);
+      b.classList.toggle('bg-rose-50', soFavoritos);
+      b.classList.toggle('border-rose-400', soFavoritos);
+      b.querySelector('i').className = (soFavoritos ? 'fa-solid' : 'fa-regular') + ' fa-heart text-rose-600';
+    }
+    function alternarFavorito(id) {
+      favoritos.has(id) ? favoritos.delete(id) : favoritos.add(id);
+      salvarFavoritos();
+      atualizarBotaoFavoritos();
+      if (soFavoritos) aplicarFiltros(); else renderizarCards();
+      if (imovelAtual && imovelAtual.item === id) atualizarBotaoFavModal();
+    }
+    function atualizarBotaoFavModal() {
+      const fav = favoritos.has(imovelAtual.item);
+      const b = $('modal-btn-fav');
+      b.setAttribute('aria-pressed', fav);
+      b.setAttribute('aria-label', fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos');
+      b.querySelector('i').className = (fav ? 'fa-solid' : 'fa-regular') + ' fa-heart';
     }
 
-    function renderizarManutencoesModal(lista) {
-      document.getElementById('modal-badge-manut').textContent = lista.length;
-      const container = document.getElementById('lista-manutencoes');
+    /* ---------- Modal ---------- */
+    function abrirModal(itemId, daUrl = false) {
+      const im = todosImoveis.find(i => i.item === String(itemId));
+      if (!im) return;
+      imovelAtual = im;
+      elementoAnterior = document.activeElement;
 
-      if (!lista || lista.length === 0) {
-        container.innerHTML = `<p class="text-sm text-gray-400 italic py-4">Nenhuma manutenção registrada para este imóvel.</p>`;
-        return;
+      fotoIdx = 0;
+      galeria = [];
+      if (im.streetViewUrl) galeria.push(im.streetViewUrl);
+      if (im.fotos && im.fotos.length) galeria.push(...im.fotos);
+      if (!galeria.length) galeria.push(PLACEHOLDER);
+
+      $('modal-badge-item').textContent = `ITEM #${im.item}`;
+      $('modal-titulo').textContent = im.endereco || 'Imóvel';
+      $('modal-subtitulo').textContent = [im.bairro, im.condominio].filter(Boolean).join(' • ');
+      $('modal-valor').textContent = formatarMoeda(im.valor);
+      const m2 = valorM2(im);
+      $('modal-m2').textContent = m2 ? `${Math.round(m2).toLocaleString('pt-BR')} por m² útil` : '';
+      $('modal-area-util').textContent = formatarM2(im.areaUtil);
+      $('modal-area-total').textContent = formatarM2(im.areaTotal);
+      $('modal-tipo-regiao').textContent = [im.tipo, im.regiao].filter(Boolean).join(' • ') || '—';
+      $('modal-endereco-completo').textContent = [im.endereco, im.bairro, im.cep ? `CEP ${im.cep}` : ''].filter(Boolean).join(' — ');
+
+      $('modal-condominio-wrap').classList.toggle('hidden', !im.condominio);
+      $('modal-condominio').textContent = im.condominio || '';
+
+      const q = encodeURIComponent(`${im.endereco}, ${im.bairro}, São Paulo - SP, ${im.cep || ''}`);
+      $('modal-btn-maps').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+
+      renderizarDescricao(im.descricao || {});
+      renderizarManutencoes(im.manutencoes || []);
+      trocarAba('descricao');
+      atualizarGaleria();
+      atualizarBotaoFavModal();
+
+      const modal = $('modal-detalhes');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      document.body.classList.add('modal-aberto');
+      $('modal-caixa').scrollTop = 0;
+      modal.querySelector('.overflow-y-auto').scrollTop = 0;
+      $('btn-fechar').focus();
+
+      if (!daUrl) {
+        const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+        p.set('imovel', im.item);
+        history.replaceState(null, '', '#' + p.toString());
       }
-
-      container.innerHTML = lista.map(m => `
-        <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="space-y-0.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-bold text-sm text-gray-900">${m.servico || 'Serviço'}</span>
-              ${m.grupo ? `<span class="text-xs text-gray-500 bg-white px-2 py-0.5 rounded border border-gray-200">${m.grupo}</span>` : ''}
-            </div>
-            ${m.obs ? `<p class="text-xs text-gray-600">${m.obs}</p>` : ''}
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            ${m.risco ? `<span class="text-xs font-semibold px-2 py-0.5 rounded bg-red-100 text-red-800">Risco: ${m.risco}</span>` : ''}
-            ${m.status ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded ${badgeManutencao(m.status)}">${m.status}</span>` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function trocarAbaModal(aba) {
-      const btnDesc = document.getElementById('tab-btn-descricao');
-      const btnManut = document.getElementById('tab-btn-manutencoes');
-      const divDesc = document.getElementById('aba-modal-descricao');
-      const divManut = document.getElementById('aba-modal-manutencoes');
-
-      if (aba === 'descricao') {
-        btnDesc.className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 text-white transition';
-        btnManut.className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition';
-        divDesc.classList.remove('hidden');
-        divManut.classList.add('hidden');
-      } else {
-        btnManut.className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 text-white transition';
-        btnDesc.className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition';
-        divManut.classList.remove('hidden');
-        divDesc.classList.add('hidden');
-      }
-    }
-
-    function atualizarGaleriaModal() {
-      document.getElementById('modal-foto-principal').src = galeriaModal[fotoAtualIndex];
-      document.getElementById('modal-contador-fotos').textContent = `${fotoAtualIndex + 1} / ${galeriaModal.length}`;
-
-      const miniaturas = document.getElementById('modal-miniaturas');
-      miniaturas.innerHTML = galeriaModal.map((url, idx) => `
-        <img src="${url}" onclick="selecionarFotoModal(${idx})"
-          class="w-16 h-12 object-cover rounded-lg cursor-pointer border-2 transition ${idx === fotoAtualIndex ? 'border-rose-600 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}">
-      `).join('');
-    }
-
-    function mudarFotoModal(direcao) {
-      const total = galeriaModal.length || 1;
-      fotoAtualIndex = (fotoAtualIndex + direcao + total) % total;
-      atualizarGaleriaModal();
-    }
-
-    function selecionarFotoModal(idx) {
-      fotoAtualIndex = idx;
-      atualizarGaleriaModal();
     }
 
     function fecharModal() {
-      document.getElementById('modal-detalhes').classList.add('hidden');
+      const modal = $('modal-detalhes');
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      document.body.classList.remove('modal-aberto');
+      imovelAtual = null;
+      const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+      p.delete('imovel');
+      const h = p.toString();
+      history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+      if (elementoAnterior && document.contains(elementoAnterior)) elementoAnterior.focus();
     }
 
-    ['filtro-busca', 'filtro-regiao', 'filtro-tipo', 'ordenacao'].forEach(id => {
-      document.getElementById(id).addEventListener('input', aplicarFiltros);
+    function renderizarChips(containerId, itens, vazioMsg) {
+      const el = $(containerId);
+      if (!itens || !itens.length) { el.innerHTML = `<span class="text-gray-400 italic">${vazioMsg}</span>`; return; }
+      el.innerHTML = itens.map(it => `
+        <span class="px-2.5 py-1 rounded-md bg-white border border-gray-200 text-gray-800">
+          <strong class="font-semibold">${esc(it.label)}:</strong> ${esc(it.valor)}
+        </span>`).join('');
+    }
+    function renderizarDescricao(d) {
+      renderizarChips('lista-areas-comuns', d.comuns, 'Nenhuma área comum informada');
+      renderizarChips('lista-areas-privadas', d.privadas, 'Nenhuma área privada informada');
+      renderizarChips('lista-condicoes', d.condicoes, 'Nenhuma condição informada');
+    }
+    function renderizarManutencoes(lista) {
+      $('modal-badge-manut').textContent = lista.length;
+      const c = $('lista-manutencoes');
+      if (!lista.length) {
+        c.innerHTML = `<p class="text-sm text-gray-400 italic py-4 text-center"><i class="fa-regular fa-circle-check mr-1" aria-hidden="true"></i>Nenhuma manutenção registrada para este imóvel.</p>`;
+        return;
+      }
+      c.innerHTML = lista.map(m => `
+        <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm text-gray-900">${esc(m.servico || 'Serviço')}</span>
+              ${m.grupo ? `<span class="text-xs text-gray-500 bg-white px-2 py-0.5 rounded border border-gray-200">${esc(m.grupo)}</span>` : ''}
+            </div>
+            ${m.obs ? `<p class="text-xs text-gray-600">${esc(m.obs)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            ${m.risco ? `<span class="text-xs font-semibold px-2 py-0.5 rounded ${badgeRisco(m.risco)}">Risco: ${esc(m.risco)}</span>` : ''}
+            ${m.status ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded ${badgeManutencao(m.status)}">${esc(m.status)}</span>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    function trocarAba(aba) {
+      const ativa = 'px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 text-white transition';
+      const inativa = 'px-4 py-2 text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition';
+      const d = aba === 'descricao';
+      $('tab-btn-descricao').className = d ? ativa : inativa;
+      $('tab-btn-manutencoes').className = d ? inativa : ativa;
+      $('tab-btn-descricao').setAttribute('aria-selected', d);
+      $('tab-btn-manutencoes').setAttribute('aria-selected', !d);
+      $('aba-modal-descricao').classList.toggle('hidden', !d);
+      $('aba-modal-manutencoes').classList.toggle('hidden', d);
+    }
+
+    /* Galeria */
+    function atualizarGaleria() {
+      const img = $('modal-foto-principal');
+      img.onerror = () => fallbackImg(img);
+      img.src = galeria[fotoIdx];
+      img.alt = `Foto ${fotoIdx + 1} de ${galeria.length} — ${imovelAtual ? imovelAtual.endereco : ''}`;
+      $('modal-contador-fotos').textContent = `${fotoIdx + 1} / ${galeria.length}`;
+      const unica = galeria.length < 2;
+      $('btn-prev').classList.toggle('hidden', unica);
+      $('btn-next').classList.toggle('hidden', unica);
+      $('modal-contador-fotos').classList.toggle('hidden', unica);
+
+      $('modal-miniaturas').innerHTML = unica ? '' : galeria.map((url, idx) => `
+        <button type="button" data-foto="${idx}" aria-label="Ver foto ${idx + 1}" class="shrink-0">
+          <img src="${esc(url)}" alt="" loading="lazy" onerror="fallbackImg(this)"
+            class="w-16 h-12 object-cover rounded-lg border-2 transition ${idx === fotoIdx ? 'border-rose-600' : 'border-transparent opacity-60 hover:opacity-100'}">
+        </button>`).join('');
+      const ativa = $('modal-miniaturas').children[fotoIdx];
+      if (ativa) ativa.scrollIntoView({ block: 'nearest', inline: 'center' });
+      // pré-carrega a próxima
+      if (galeria.length > 1) new Image().src = galeria[(fotoIdx + 1) % galeria.length];
+    }
+    function mudarFoto(dir) {
+      const n = galeria.length || 1;
+      fotoIdx = (fotoIdx + dir + n) % n;
+      atualizarGaleria();
+    }
+
+    async function compartilhar() {
+      const url = location.origin + location.pathname + location.search + '#imovel=' + encodeURIComponent(imovelAtual.item);
+      const dados = { title: `Imóvel #${imovelAtual.item} — Acervo Vacante`, text: `${imovelAtual.endereco} — ${imovelAtual.bairro} (${formatarMoeda(imovelAtual.valor)})`, url };
+      try {
+        if (navigator.share) { await navigator.share(dados); return; }
+        await navigator.clipboard.writeText(url);
+        toast('Link copiado!');
+      } catch (e) { if (e.name !== 'AbortError') toast('Não foi possível compartilhar'); }
+    }
+
+    /* ---------- Eventos ---------- */
+    const aplicarDebounce = debounce(aplicarFiltros, 180);
+    $('filtro-busca').addEventListener('input', aplicarDebounce);
+    ['filtro-regiao', 'filtro-tipo', 'filtro-preco', 'ordenacao'].forEach(id => $(id).addEventListener('change', aplicarFiltros));
+    $('btn-limpar').addEventListener('click', limparFiltros);
+    $('btn-limpar-vazio').addEventListener('click', limparFiltros);
+    $('btn-tentar').addEventListener('click', carregarDados);
+    $('btn-mais').addEventListener('click', () => { visiveis += POR_PAGINA; renderizarCards(); });
+    $('btn-favoritos').addEventListener('click', () => { soFavoritos = !soFavoritos; atualizarBotaoFavoritos(); aplicarFiltros(); });
+
+    $('grid-imoveis').addEventListener('click', (e) => {
+      const fav = e.target.closest('[data-fav]');
+      if (fav) { e.stopPropagation(); alternarFavorito(fav.dataset.fav); return; }
+      const card = e.target.closest('[data-abrir]');
+      if (card) abrirModal(card.dataset.abrir);
     });
 
-    document.getElementById('modal-detalhes').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-detalhes') fecharModal();
+    $('btn-fechar').addEventListener('click', fecharModal);
+    $('modal-detalhes').addEventListener('click', (e) => { if (e.target.id === 'modal-detalhes') fecharModal(); });
+    $('btn-prev').addEventListener('click', () => mudarFoto(-1));
+    $('btn-next').addEventListener('click', () => mudarFoto(1));
+    $('modal-miniaturas').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-foto]');
+      if (b) { fotoIdx = Number(b.dataset.foto); atualizarGaleria(); }
     });
+    document.querySelectorAll('[data-aba]').forEach(b => b.addEventListener('click', () => trocarAba(b.dataset.aba)));
+    $('modal-btn-fav').addEventListener('click', () => imovelAtual && alternarFavorito(imovelAtual.item));
+    $('modal-btn-share').addEventListener('click', compartilhar);
+
+    // Swipe na galeria (mobile)
+    let toqueX = null;
+    $('galeria').addEventListener('touchstart', (e) => { toqueX = e.touches[0].clientX; }, { passive: true });
+    $('galeria').addEventListener('touchend', (e) => {
+      if (toqueX === null) return;
+      const dx = e.changedTouches[0].clientX - toqueX;
+      if (Math.abs(dx) > 40) mudarFoto(dx < 0 ? 1 : -1);
+      toqueX = null;
+    });
+
+    // Teclado: Esc, setas, foco preso no modal
     document.addEventListener('keydown', (e) => {
+      const aberto = !$('modal-detalhes').classList.contains('hidden');
+      if (!aberto) return;
       if (e.key === 'Escape') fecharModal();
+      else if (e.key === 'ArrowLeft') mudarFoto(-1);
+      else if (e.key === 'ArrowRight') mudarFoto(1);
+      else if (e.key === 'Tab') {
+        const foc = [...$('modal-caixa').querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+        if (!foc.length) return;
+        const primeiro = foc[0], ultimo = foc[foc.length - 1];
+        if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+        else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+      }
     });
 
+    // Voltar/avançar e links colados
+    window.addEventListener('hashchange', () => {
+      if (!todosImoveis.length) return;
+      const id = new URLSearchParams(location.hash.replace(/^#/, '')).get('imovel');
+      if (id && (!imovelAtual || imovelAtual.item !== id)) abrirModal(id, true);
+      else if (!id) fecharModal();
+    });
+
+    atualizarBotaoFavoritos();
     carregarDados();
   </script>
 </body>
