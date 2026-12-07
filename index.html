@@ -62,7 +62,7 @@
       <div class="animate-pulse bg-white rounded-2xl h-80 border border-gray-200"></div>
     </div>
 
-    <div id="grid-imoveis" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    <div id="grid-imoveis" class="hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
 
     <div id="sem-resultados" class="hidden text-center py-16">
       <i class="fa-regular fa-folder-open text-4xl text-gray-300 mb-3"></i>
@@ -256,6 +256,48 @@
         vazio.classList.remove('hidden');
         return;
       }
+
+      vazio.classList.add('hidden');
+      grid.innerHTML = lista.map((imovel) => {
+        const capa = obterCapaImovel(imovel);
+        const totalFotos = (imovel.fotos ? imovel.fotos.length : 0) + (imovel.streetViewUrl ? 1 : 0);
+
+        return `
+          <article onclick="abrirModal('${imovel.item}')" class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">
+            <div class="relative h-36 sm:h-40 bg-gray-100 overflow-hidden">
+              <img src="${capa}" alt="${imovel.endereco}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+              <span class="absolute top-2 left-2 bg-white/95 backdrop-blur-sm text-gray-900 text-[11px] font-bold px-2 py-0.5 rounded-md shadow-sm">
+                #${imovel.item}
+              </span>
+              ${imovel.streetViewUrl ? `
+                <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-medium px-1.5 py-0.5 rounded">
+                  Street View
+                </span>` : ''}
+              ${totalFotos > 1 ? `
+                <span class="absolute bottom-2 right-2 bg-black/65 text-white text-[11px] px-1.5 py-0.5 rounded">
+                  <i class="fa-regular fa-images mr-1"></i>${totalFotos}
+                </span>` : ''}
+            </div>
+
+            <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-gray-500 mb-0.5">
+                  <span class="truncate">${imovel.tipo} • ${imovel.regiao}</span>
+                  <span class="shrink-0 ml-1">${imovel.areaUtil} m²</span>
+                </div>
+                <h3 class="font-bold text-sm text-gray-900 line-clamp-1">${imovel.bairro}</h3>
+                <p class="text-xs text-gray-600 line-clamp-1">${imovel.endereco}</p>
+              </div>
+
+              <div class="pt-1.5 border-t border-gray-100 flex items-baseline justify-between">
+                <span class="text-sm font-bold text-gray-900">${formatarMoeda(imovel.valor)}</span>
+                <span class="text-[11px] text-rose-600 font-medium group-hover:underline">Detalhes →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
 
       vazio.classList.add('hidden');
       grid.innerHTML = lista.map((imovel) => {
