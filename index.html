@@ -54,15 +54,15 @@
   </header>
 
   <!-- Grade de Imóveis -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div id="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      <div class="animate-pulse bg-white rounded-2xl h-80 border border-gray-200"></div>
-      <div class="animate-pulse bg-white rounded-2xl h-80 border border-gray-200"></div>
-      <div class="animate-pulse bg-white rounded-2xl h-80 border border-gray-200"></div>
-      <div class="animate-pulse bg-white rounded-2xl h-80 border border-gray-200"></div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div id="loading" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div class="animate-pulse bg-white rounded-xl h-64 border border-gray-200"></div>
+      <div class="animate-pulse bg-white rounded-xl h-64 border border-gray-200"></div>
+      <div class="animate-pulse bg-white rounded-xl h-64 border border-gray-200"></div>
+      <div class="animate-pulse bg-white rounded-xl h-64 border border-gray-200"></div>
     </div>
 
-    <div id="grid-imoveis" class="hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    <div id="grid-imoveis" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
 
     <div id="sem-resultados" class="hidden text-center py-16">
       <i class="fa-regular fa-folder-open text-4xl text-gray-300 mb-3"></i>
@@ -167,7 +167,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwAmsCgC_lbPFJKDUVPxXlj4PxxgVuXVByfFdBn52v3njavfiCndY8pahDXr3178n_F/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwAmsCgC_lbPFJKDUVPxXlj4PxxgVuXVByffFdBn52v3njavfiCndY8pahDXr3178n_F/exec';
 
     let todosImoveis = [];
     let imovelAtualModal = null;
@@ -292,48 +292,6 @@
               <div class="pt-1.5 border-t border-gray-100 flex items-baseline justify-between">
                 <span class="text-sm font-bold text-gray-900">${formatarMoeda(imovel.valor)}</span>
                 <span class="text-[11px] text-rose-600 font-medium group-hover:underline">Detalhes →</span>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-      vazio.classList.add('hidden');
-      grid.innerHTML = lista.map((imovel) => {
-        const capa = obterCapaImovel(imovel);
-        const totalFotos = (imovel.fotos ? imovel.fotos.length : 0) + (imovel.streetViewUrl ? 1 : 0);
-
-        return `
-          <article onclick="abrirModal('${imovel.item}')" class="group bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer flex flex-col">
-            <div class="relative aspect-[4/3] bg-gray-100 overflow-hidden">
-              <img src="${capa}" alt="${imovel.endereco}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-              <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-gray-900 text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm">
-                #${imovel.item}
-              </span>
-              ${imovel.streetViewUrl ? `
-                <span class="absolute top-3 right-3 bg-black/70 text-white text-[11px] font-medium px-2 py-0.5 rounded-md">
-                  Street View
-                </span>` : ''}
-              ${totalFotos > 1 ? `
-                <span class="absolute bottom-3 right-3 bg-black/65 text-white text-xs px-2 py-0.5 rounded-md">
-                  <i class="fa-regular fa-images mr-1"></i>${totalFotos}
-                </span>` : ''}
-            </div>
-
-            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
-              <div>
-                <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
-                  <span>${imovel.tipo} • ${imovel.regiao}</span>
-                  <span>${imovel.areaUtil} m²</span>
-                </div>
-                <h3 class="font-bold text-gray-900 line-clamp-1">${imovel.bairro}</h3>
-                <p class="text-xs text-gray-600 line-clamp-1 mt-0.5">${imovel.endereco}</p>
-              </div>
-
-              <div class="pt-2 border-t border-gray-100 flex items-baseline justify-between">
-                <span class="text-base font-bold text-gray-900">${formatarMoeda(imovel.valor)}</span>
-                <span class="text-xs text-rose-600 font-medium group-hover:underline">Ver detalhes →</span>
               </div>
             </div>
           </article>
